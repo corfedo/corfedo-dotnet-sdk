@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <PublishAot>true</PublishAot>
+    <RuntimeIdentifiers>linux-x64;osx-arm64</RuntimeIdentifiers>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Corfedo.Client/Corfedo.Client.csproj" />
+    <Compile Include="../Corfedo.Client.Tests/Fixtures.cs" Link="Fixtures.cs" />
+    <Compile Include="../Corfedo.Client.Tests/AuthScenarios.cs" Link="AuthScenarios.cs" />
+  </ItemGroup>
+</Project>

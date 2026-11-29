@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageId>Corfedo.Client</PackageId>
+    <Authors>Wojciech Wentland</Authors>
+    <Description>Framework-agnostic client for Corfedo public API reads.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/corfedo/corfedo-dotnet-sdk</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="OpenIddict.Client.SystemNetHttp" />
+    <PackageReference Include="OpenIddict.Client.SystemIntegration" />
+    <InternalsVisibleTo Include="Corfedo.Client.Tests" />
+    <InternalsVisibleTo Include="Corfedo.Extensions.AI.Tests" />
+    <InternalsVisibleTo Include="Corfedo.Extensions.AI.AotSmoke" />
+    <InternalsVisibleTo Include="Corfedo.Client.AotSmoke" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="../../NOTICE" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="../../contracts/api-v1.json" Pack="true" PackagePath="contracts/" />
+    <None Include="../../contracts/LICENSE" Pack="true" PackagePath="contracts/" />
+    <None Include="../../contracts/NOTICE" Pack="true" PackagePath="contracts/" />
+    <None Include="../../contracts/api-v1.lock.json" Pack="true" PackagePath="contracts/" />
+  </ItemGroup>
+</Project>

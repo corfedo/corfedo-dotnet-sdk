@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><IsPackable>false</IsPackable>
+    <PublishAot>true</PublishAot><RuntimeIdentifiers>linux-x64;osx-arm64</RuntimeIdentifiers>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Corfedo.Extensions.AI/Corfedo.Extensions.AI.csproj" />
+    <Compile Include="../Corfedo.Client.Tests/Fixtures.cs" Link="Fixtures.cs" />
+  </ItemGroup>
+</Project>

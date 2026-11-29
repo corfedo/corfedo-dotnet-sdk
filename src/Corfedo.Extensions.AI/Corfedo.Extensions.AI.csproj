@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageId>Corfedo.Extensions.AI</PackageId>
+    <Authors>Wojciech Wentland</Authors>
+    <Description>Corfedo search and read functions for Microsoft.Extensions.AI.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/corfedo/corfedo-dotnet-sdk</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Corfedo.Client/Corfedo.Client.csproj" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="../../NOTICE" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

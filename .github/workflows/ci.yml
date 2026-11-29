@@ -1,0 +1,164 @@
+name: SDK checks
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing immutable version tag to validate and publish
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  SDK_RELEASE_TAG: ${{ inputs.release_tag }}
+
+concurrency:
+  group: sdk-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            rid: linux-x64
+          - os: macos-14
+            rid: osx-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release_tag || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Install Linux native prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+      - name: Restore pinned dependencies
+        run: dotnet restore Corfedo.Client.slnx --locked-mode
+      - name: Test SDK domain behavior
+        run: dotnet test Corfedo.Client.slnx --no-restore -c Release
+      - name: Publish native smoke
+        run: dotnet publish tests/Corfedo.Client.AotSmoke -c Release -r ${{ matrix.rid }} -o artifacts/aot -p:NuGetLockFilePath=obj/aot-packages.lock.json
+      - name: Publish AI native smoke
+        run: dotnet publish tests/Corfedo.Extensions.AI.AotSmoke -c Release -r ${{ matrix.rid }} -o artifacts/ai-aot -p:NuGetLockFilePath=obj/aot-packages.lock.json
+      - name: Run AI native smoke
+        run: ./artifacts/ai-aot/Corfedo.Extensions.AI.AotSmoke
+      - name: Run native smoke
+        run: ./artifacts/aot/Corfedo.Client.AotSmoke
+      - name: Prepare local package
+        run: dotnet run --file dev/PreparePackage.cs
+      - name: Build separate package consumer
+        shell: bash
+        run: |
+          package_dir=$(find "$PWD/artifacts/packages" -mindepth 1 -maxdepth 1 -type d)
+          version=$(basename "$package_dir")
+          consumer_dir="$RUNNER_TEMP/corfedo-consumer"
+          mkdir -p "$consumer_dir/feed"
+          cp samples/Corfedo.Sample/*.cs samples/Corfedo.Sample/*.csproj samples/Corfedo.Sample/packages.lock.json samples/Corfedo.Sample/README.md "$consumer_dir/"
+          cp "$package_dir"/*.nupkg "$consumer_dir/feed/"
+          cd "$consumer_dir"
+          dotnet restore Corfedo.Sample.csproj -p:CorfedoClientVersion="$version" --source ./feed --source https://api.nuget.org/v3/index.json
+          dotnet build Corfedo.Sample.csproj --no-restore -p:CorfedoClientVersion="$version"
+      - name: Qualify real-provider package consumers without inference
+        shell: bash
+        run: |
+          package_dir=$(find "$PWD/artifacts/packages" -mindepth 1 -maxdepth 1 -type d)
+          version=$(basename "$package_dir")
+          consumer_root="$RUNNER_TEMP/corfedo-provider-consumers"
+          mkdir -p "$consumer_root/feed"
+          cp "$package_dir"/*.nupkg "$consumer_root/feed/"
+          for sample in Corfedo.MEAI.Sample Corfedo.SemanticKernel.Sample Corfedo.AgentFramework.Sample Corfedo.OllamaSharp.Sample; do
+            mkdir -p "$consumer_root/$sample"
+            cp "samples/$sample/"*.cs "samples/$sample/"*.csproj "samples/$sample/packages.lock.json" "samples/$sample/README.md" "$consumer_root/$sample/"
+            dotnet restore "$consumer_root/$sample/$sample.csproj" -p:CorfedoClientVersion="$version" --source "$consumer_root/feed" --source https://api.nuget.org/v3/index.json
+            dotnet build "$consumer_root/$sample/$sample.csproj" --no-restore -p:CorfedoClientVersion="$version"
+          done
+          dotnet restore tests/Corfedo.Extensions.AI.PackageTests -p:CorfedoClientVersion="$version" --source "$consumer_root/feed" --source https://api.nuget.org/v3/index.json
+          dotnet test tests/Corfedo.Extensions.AI.PackageTests --no-restore -c Release -p:CorfedoClientVersion="$version"
+      - name: Build release candidate
+        shell: bash
+        run: |
+          version=$(dotnet msbuild src/Corfedo.Client/Corfedo.Client.csproj -nologo -getProperty:Version)
+          tag=${SDK_RELEASE_TAG:-}
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag=$GITHUB_REF_NAME; fi
+          if [[ -n "$tag" && "$tag" != "v$version" ]]; then
+            echo 'Release tag does not match Version.props' >&2
+            exit 1
+          fi
+          dotnet pack src/Corfedo.Client --no-restore -c Release -o artifacts/rc
+          dotnet pack src/Corfedo.Extensions.AI --no-restore -c Release -o artifacts/rc
+          git rev-parse HEAD > artifacts/rc/revision.txt
+          printf '%s\n' "$version" > artifacts/rc/version.txt
+          cd artifacts/rc
+          if command -v sha256sum >/dev/null; then sha256sum *.nupkg > package.sha256; else shasum -a 256 *.nupkg > package.sha256; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdk-rc-${{ matrix.rid }}-${{ github.sha }}
+          path: artifacts/rc/*
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release_tag || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sdk-rc-linux-x64-${{ github.sha }}
+          path: artifacts/rc
+      - name: Verify package revision, version and checksum
+        shell: bash
+        run: |
+          tag=${SDK_RELEASE_TAG:-$GITHUB_REF_NAME}
+          revision=$(git rev-parse --verify "refs/tags/$tag^{commit}")
+          test "$(cat artifacts/rc/revision.txt)" = "$revision"
+          test "v$(cat artifacts/rc/version.txt)" = "$tag"
+          cd artifacts/rc
+          sha256sum -c package.sha256
+      # Trusted Publishing: the job's OIDC token is exchanged for a one-hour API key just before the push. The nuget.org
+      # policy names this repository, ci.yml and the release environment.
+      - name: Log in to nuget.org
+        id: nuget
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: corfedo-ww
+      - name: Publish the verified packages to nuget.org
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: |
+          for package in artifacts/rc/*.nupkg; do
+            dotnet nuget push "$package" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          tag=${SDK_RELEASE_TAG:-$GITHUB_REF_NAME}
+          prerelease=()
+          if [[ "$tag" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$tag" artifacts/rc/*.nupkg artifacts/rc/package.sha256 --verify-tag --title "$tag" \
+            --generate-notes "${prerelease[@]}"

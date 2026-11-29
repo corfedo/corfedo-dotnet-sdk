@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Corfedo.Extensions.AI/Corfedo.Extensions.AI.csproj" />
+    <Project Path="src/Corfedo.Client/Corfedo.Client.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Corfedo.Extensions.AI.AotSmoke/Corfedo.Extensions.AI.AotSmoke.csproj" />
+    <Project Path="tests/Corfedo.Extensions.AI.Tests/Corfedo.Extensions.AI.Tests.csproj" />
+    <Project Path="tests/Corfedo.Client.AotSmoke/Corfedo.Client.AotSmoke.csproj" />
+    <Project Path="tests/Corfedo.Client.Tests/Corfedo.Client.Tests.csproj" />
+  </Folder>
+</Solution>
