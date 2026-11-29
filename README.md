@@ -92,14 +92,14 @@ Samples with real providers: [Microsoft.Extensions.AI / OpenAI](samples/Corfedo.
 ## Ask Corfedo AI
 
 With the **Ask Corfedo AI** permission, `corfedo.Ai` sends a message to Corfedo AI and streams its run. Corfedo keeps
-the conversation and answers with links to the lines it used. Browser sign-in asks for this permission only when
-`HumanAuthenticationOptions.Scopes` lists `corfedo:ai:invoke` together with `corfedo:repositories:code:read` and
-`offline_access`.
+the conversation and answers with links to the lines it used. Sending a message needs the scopes
+`corfedo:ai:invoke` and `corfedo:repositories:code:read`. Browser sign-in requests `corfedo:ai:invoke` only when
+`HumanAuthenticationOptions.Scopes` lists it, and a custom scope list keeps `offline_access`.
+
+The example continues either setup above and needs `using Corfedo.Client.Models;` at the top of the file, which the
+API-key quick start already has.
 
 ```csharp
-using Corfedo.Client.Models;
-
-// corfedo is an open CorfedoClient, as above.
 var run = corfedo.Ai.Stream(new() { Text = "How does shard selection work?" });
 await foreach (var item in run)
     if (item is AiTextDeltaEvent delta) Console.Write(delta.Text);   // provisional text
