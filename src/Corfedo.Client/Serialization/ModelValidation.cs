@@ -306,7 +306,7 @@ internal static class ModelValidation
     internal static void Validate(SendAiMessage message)
     {
         ArgumentNullException.ThrowIfNull(message);
-        Require(message.ClientMessageId != Guid.Empty && message.ConversationId != Guid.Empty);
+        Require(message.ClientMessageId is { } id && id != Guid.Empty && message.ConversationId != Guid.Empty);
         Require(!string.IsNullOrWhiteSpace(message.Text) && message.Text.Length <= 100_000);
         Require(message.References is null || message.References.Count <= 32 && message.References.All(x => x is not null));
         Require(message.ClientTools is null || message.ClientTools.Count <= 16 && message.ClientTools.All(x => x is not null && x.Name.Length > 0)

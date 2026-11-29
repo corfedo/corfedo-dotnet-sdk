@@ -1982,7 +1982,7 @@ public enum SecurityUncertainReason
 public sealed record SendAiMessage
 {
     public Guid? ConversationId { get; set; }
-    public required Guid ClientMessageId { get; set; }
+    public Guid? ClientMessageId { get; set; }
     public required string Text { get; set; }
     public AiSources? Sources { get; set; }
     public IReadOnlyList<AiReference>? References { get; set; }

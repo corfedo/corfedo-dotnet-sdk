@@ -39,19 +39,22 @@ public sealed class AiOperations
     /// <summary>Sends a message and waits until its run ends or waits for client tool results, at most until the credential's admitted
     /// lifetime ends; a result with status <c>running</c> is then reattached with <see cref="Reattach"/> after its sequence. A lost
     /// response is recovered by sending the same message again: its client message ID returns the existing run.</summary>
+    /// <remarks>A message without a client message ID gets a new one for this call, so calling again sends a new message. Set the ID to
+    /// repeat a message across calls or processes.</remarks>
     public async Task<AiRunResult> SendAsync(SendAiMessage message, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(message);
-        var body = ApiTransport.Serialize(message with { Stream = null }, CorfedoJson.Context.SendAiMessage, ModelValidation.Validate,
+        var body = ApiTransport.Serialize(Identified(message) with { Stream = null }, CorfedoJson.Context.SendAiMessage, ModelValidation.Validate,
             MaximumMessageBytes, "sendAiMessage");
         return await WaitAsync("api/v1/ai/messages", "sendAiMessage", body, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Sends a message and streams its run; see <see cref="AiRunStream"/>. The request is sent when enumeration starts.</summary>
+    /// <summary>Sends a message and streams its run; see <see cref="AiRunStream"/>. The request is sent when enumeration starts. A message
+    /// without a client message ID gets a new one, as with <see cref="SendAsync"/>.</summary>
     public AiRunStream Stream(SendAiMessage message)
     {
         ArgumentNullException.ThrowIfNull(message);
-        return new(this, AiRunStream.Origin.Message, ApiTransport.Serialize(message with { Stream = true }, CorfedoJson.Context.SendAiMessage,
+        return new(this, AiRunStream.Origin.Message, ApiTransport.Serialize(Identified(message) with { Stream = true }, CorfedoJson.Context.SendAiMessage,
             ModelValidation.Validate, MaximumMessageBytes, "sendAiMessage"), null, null, null);
     }
 
@@ -142,6 +145,9 @@ public sealed class AiOperations
         await Task.Delay(delay, ct).ConfigureAwait(false);
         return true;
     }
+
+    private static SendAiMessage Identified(SendAiMessage message) =>
+        message.ClientMessageId is null ? message with { ClientMessageId = Guid.CreateVersion7() } : message;
 
     internal static bool Retryable(CorfedoClientException failure) => failure.Failure is CorfedoFailure.TransportFailure
         or CorfedoFailure.ServiceUnavailable or CorfedoFailure.DeadlineExceeded or CorfedoFailure.RateLimited;

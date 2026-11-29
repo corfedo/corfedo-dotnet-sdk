@@ -94,7 +94,7 @@ the conversation and answers with links to the lines it used. Browser sign-in as
 `HumanAuthenticationOptions.Scopes` includes `corfedo:ai:invoke` together with the read scopes.
 
 ```csharp
-var run = corfedo.Ai.Stream(new() { ClientMessageId = Guid.CreateVersion7(), Text = "How does shard selection work?" });
+var run = corfedo.Ai.Stream(new() { Text = "How does shard selection work?" });
 await foreach (var item in run)
     if (item is AiTextDeltaEvent delta) Console.Write(delta.Text);   // provisional text
 Console.WriteLine(run.Answer?.GetString());                          // the final Markdown answer

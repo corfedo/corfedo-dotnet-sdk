@@ -33,7 +33,7 @@ internal sealed record ChatInput(Guid? ConversationId, SendAiMessage? Message, S
         var corfedo = Corfedo(options, client);
         return new(conversation, new()
         {
-            ConversationId = conversation, ClientMessageId = Guid.CreateVersion7(), Text = message.Text,
+            ConversationId = conversation, Text = message.Text,
             Sources = corfedo?.Sources, References = corfedo?.References, Limits = corfedo?.Limits, Tools = corfedo?.Tools,
             ClientTools = options?.Tools is { Count: > 0 } tools ? [.. tools.Select(Tool)] : null, OutputSchema = Schema(options)
         }, null);

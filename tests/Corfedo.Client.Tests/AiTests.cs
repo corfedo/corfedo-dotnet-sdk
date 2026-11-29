@@ -302,6 +302,26 @@ public class AiTests
     }
 
     [Fact]
+    public async Task A_message_without_a_client_message_id_gets_one_per_call_that_its_resends_keep()
+    {
+        var result = $$"""{"runId":"{{Run}}","conversationId":"{{Conversation}}","messageId":"{{Message}}","status":"ended","outcome":"completed","answer":"a","requiredCalls":[],"sequence":"9"}""";
+        var (client, requests) = Client(Stream("", drop: true), Stream(Started + Completed), Failure(HttpStatusCode.ServiceUnavailable, "unavailable"),
+            Json(result));
+        using (client)
+        {
+            var message = Ask with { ClientMessageId = null };
+            await ReadAsync(client.Ai.Stream(message));
+            await client.Ai.SendAsync(message);
+
+            var ids = requests.Select(x => JsonDocument.Parse(x.Body).RootElement.GetProperty("clientMessageId").GetGuid()).ToList();
+            Assert.Equal(7, ids[0].Version);
+            Assert.Equal((ids[0], ids[2]), (ids[1], ids[3]));
+            Assert.NotEqual(ids[0], ids[2]);
+            Assert.Null(message.ClientMessageId);
+        }
+    }
+
+    [Fact]
     public async Task Run_profile_and_conversation_operations_use_their_routes()
     {
         var conversation = $$"""{"conversationId":"{{Conversation}}","title":"t","createdAt":"2026-10-27T10:00:00Z","lastActivityAt":"2026-10-27T10:00:00Z","running":false,"messages":[]}""";

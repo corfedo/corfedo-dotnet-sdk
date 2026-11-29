@@ -129,6 +129,8 @@ for n, s in schemas.items():
             continue
         t = typename(prop, n in open_objects)
         required = p in s.get("required", [])
+        # The SDK sends a new client message ID when the caller sets none; see AiOperations.
+        if (n,p) == ("SendAiMessage","clientMessageId"): required, t = False, "Guid?"
         default = ""
         if not required and not t.endswith("?"):
             if t.startswith("IReadOnlyList") or t == "byte[]": default = " = [];"
