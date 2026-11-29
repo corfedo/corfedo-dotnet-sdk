@@ -60,12 +60,14 @@ filters such as `repo:`, `file:` and `lang:` narrow the search. The
 A person can sign in through the browser instead, for local tools:
 
 ```csharp
+using Corfedo.Client;
 using Corfedo.Client.Authentication;
 
 var credentials = await CorfedoAuthentication.SignInAsync(new()
 {
     ApiBaseUri = new Uri("https://corfedo.example.com/")
 });
+using var proofKey = credentials.ProofKey;   // the session's proof key; the caller owns it
 using var corfedo = new CorfedoClient(credentials);
 ```
 
@@ -89,11 +91,15 @@ Samples with real providers: [Microsoft.Extensions.AI / OpenAI](samples/Corfedo.
 
 ## Ask Corfedo AI
 
-With the **Ask Corfedo AI** permission, `client.Ai` sends a message to Corfedo AI and streams its run. Corfedo keeps
+With the **Ask Corfedo AI** permission, `corfedo.Ai` sends a message to Corfedo AI and streams its run. Corfedo keeps
 the conversation and answers with links to the lines it used. Browser sign-in asks for this permission only when
-`HumanAuthenticationOptions.Scopes` includes `corfedo:ai:invoke` together with the read scopes.
+`HumanAuthenticationOptions.Scopes` lists `corfedo:ai:invoke` together with `corfedo:repositories:code:read` and
+`offline_access`.
 
 ```csharp
+using Corfedo.Client.Models;
+
+// corfedo is an open CorfedoClient, as above.
 var run = corfedo.Ai.Stream(new() { Text = "How does shard selection work?" });
 await foreach (var item in run)
     if (item is AiTextDeltaEvent delta) Console.Write(delta.Text);   // provisional text
