@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <IsPackable>false</IsPackable>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Corfedo.Extensions.AI" Version="$(CorfedoClientVersion)" />
+    <PackageReference Include="LlmTornado.Microsoft.Extensions.AI" Version="1.1.74" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.10.0" />
+    <!-- LlmTornado.Microsoft.Extensions.AI references OpenTelemetry 1.14.0, affected by GHSA-g94r-2vxg-569j. -->
+    <PackageReference Include="OpenTelemetry" Version="1.15.3" />
+  </ItemGroup>
+  <Target Name="RequirePackageVersion" BeforeTargets="Restore;Build">
+    <Error
+      Condition="'$(CorfedoClientVersion)' == ''"
+      Text="Set CorfedoClientVersion to the exact released or locally packed version." />
+  </Target>
+</Project>

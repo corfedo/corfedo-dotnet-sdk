@@ -86,8 +86,9 @@ var response = await chat.GetResponseAsync("Find the indexing entrypoint", new()
 
 Samples with real providers: [Microsoft.Extensions.AI / OpenAI](samples/Corfedo.MEAI.Sample),
 [Semantic Kernel](samples/Corfedo.SemanticKernel.Sample),
-[Microsoft Agent Framework](samples/Corfedo.AgentFramework.Sample) and
-[OllamaSharp](samples/Corfedo.OllamaSharp.Sample).
+[Microsoft Agent Framework](samples/Corfedo.AgentFramework.Sample),
+[OllamaSharp](samples/Corfedo.OllamaSharp.Sample) and
+[LlmTornado](samples/Corfedo.LlmTornado.Sample).
 
 ## Ask Corfedo AI
 

@@ -16,7 +16,7 @@ dotnet test tests/Corfedo.Extensions.AI.PackageTests --no-restore -c Release -p:
 
 Restore records dependency locks for the selected package version. CI restores this
 project after packing and runs it alongside provider sample builds.
-The provider checks qualify MEAI/OpenAI, native SK, Agent Framework and
-OllamaSharp/MEAI invocation with two correlated calls. They cover schemas, result JSON
+The provider checks qualify MEAI/OpenAI, native SK, Agent Framework, OllamaSharp/MEAI
+and LlmTornado/MEAI invocation with two correlated calls. They cover schemas, result JSON
 and repository IDs beyond 2^53. They do not qualify the full streaming/multiple-turn
 matrix or real inference. No external provider, server or credentials are required.

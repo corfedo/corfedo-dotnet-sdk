@@ -10,6 +10,9 @@
     <PackageVersion Include="Microsoft.SemanticKernel.Connectors.OpenAI" Version="1.80.1" />
     <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="10.10.1" />
     <PackageVersion Include="OllamaSharp" Version="5.5.2" />
+    <PackageVersion Include="LlmTornado.Microsoft.Extensions.AI" Version="1.1.74" />
+    <!-- LlmTornado.Microsoft.Extensions.AI references OpenTelemetry 1.14.0, affected by GHSA-g94r-2vxg-569j. -->
+    <PackageVersion Include="OpenTelemetry" Version="1.15.3" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.10.2" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />

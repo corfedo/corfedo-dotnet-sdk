@@ -4,22 +4,35 @@
     "net10.0": {
       "Corfedo.Client": {
         "type": "Direct",
-        "requested": "[0.1.0-preview.sd339170e07763289, )",
-        "resolved": "0.1.0-preview.sd339170e07763289",
-        "contentHash": "CCEAxxI1dtZpJ4wcdTRIGAzRwNlywuIdtVne0R210IJXxu59Du9hf34L2DYZAUZ/VYZqN2shi6zKBx1MxyDg/g==",
+        "requested": "[0.1.0-preview.sfc5aad19c1656065, )",
+        "resolved": "0.1.0-preview.sfc5aad19c1656065",
+        "contentHash": "3jASbNGwzmqBgZuo0QqkopOJRqJXntSXym2NHMxG/gbWm62rYfYJbx4s2yWu0CxAu1n/yUI6Qwitt7juP5KXiQ==",
         "dependencies": {
-          "OpenIddict.Client.SystemIntegration": "7.7.1",
-          "OpenIddict.Client.SystemNetHttp": "7.7.1"
+          "OpenIddict.Client.SystemIntegration": "7.7.2",
+          "OpenIddict.Client.SystemNetHttp": "7.7.2"
         }
       },
       "Corfedo.Extensions.AI": {
         "type": "Direct",
-        "requested": "[0.1.0-preview.sd339170e07763289, )",
-        "resolved": "0.1.0-preview.sd339170e07763289",
-        "contentHash": "x6m3kAcp6sMCGGrI+BmD1mIc7spyuS1VQM8Olw+f9pZ5Pkz45w4M8++AqSjNykN4treaYiMStok133LA0mv6DA==",
+        "requested": "[0.1.0-preview.sfc5aad19c1656065, )",
+        "resolved": "0.1.0-preview.sfc5aad19c1656065",
+        "contentHash": "bIWAaAocphkCvJ0cGZV0/vx2V0PG7kS3JdeQuePOZJ3c3c6YwtLOVE/zjc7bIZQ4H7EJahHcEpe5FHecYo1KLw==",
         "dependencies": {
-          "Corfedo.Client": "0.1.0-preview.sd339170e07763289",
+          "Corfedo.Client": "0.1.0-preview.sfc5aad19c1656065",
           "Microsoft.Extensions.AI.Abstractions": "10.10.1"
+        }
+      },
+      "LlmTornado.Microsoft.Extensions.AI": {
+        "type": "Direct",
+        "requested": "[1.1.74, )",
+        "resolved": "1.1.74",
+        "contentHash": "Ab3ZiSJHwBoCXFGXcG5yoGMR1nNr6xzAmdBM25b0Y2zC+4/R0CxbUXYppc7m1+5AZgX7dplP0TM5V1/lGmrgzg==",
+        "dependencies": {
+          "LlmTornado": "3.8.83",
+          "Microsoft.Extensions.AI": "10.3.0",
+          "Microsoft.Extensions.AI.Abstractions": "10.3.0",
+          "OpenTelemetry": "1.14.0",
+          "OpenTelemetry.Api": "1.14.0"
         }
       },
       "Microsoft.Agents.AI": {
@@ -105,6 +118,17 @@
           "Microsoft.Extensions.AI.Abstractions": "10.8.0"
         }
       },
+      "OpenTelemetry": {
+        "type": "Direct",
+        "requested": "[1.15.3, )",
+        "resolved": "1.15.3",
+        "contentHash": "N0i6WjPoHPbZyms1ugbDIFAJFuGlpeExJMU/+XSL0lQRUkg/D0utFkDoLXf8Z1km5B+xVZ2GyMXXiX8qdeNmPg==",
+        "dependencies": {
+          "Microsoft.Extensions.Diagnostics.Abstractions": "10.0.0",
+          "Microsoft.Extensions.Logging.Configuration": "10.0.0",
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "1.15.3"
+        }
+      },
       "xunit": {
         "type": "Direct",
         "requested": "[2.9.3, )",
@@ -126,6 +150,14 @@
         "type": "Transitive",
         "resolved": "3.30.2",
         "contentHash": "Y2aOVLIt75yeeEWigg9V9YnjsEm53sADtLGq0gLhwaXpk3iu8tYSoauolyhenagA2sWno2TQ2WujI0HQd6s1Vw=="
+      },
+      "LlmTornado": {
+        "type": "Transitive",
+        "resolved": "3.8.83",
+        "contentHash": "CXtGZ7pj0bsG/QFoyPj8Usg5IbkUccsIcw5dQ/Wz8gatfC8s0orKC97/CtLhmdVs+5xOii0sxZ0qr4PLQQu3dg==",
+        "dependencies": {
+          "Newtonsoft.Json": "13.0.3"
+        }
       },
       "Microsoft.Agents.AI.Abstractions": {
         "type": "Transitive",
@@ -509,6 +541,11 @@
           "Microsoft.TestPlatform.ObjectModel": "18.10.1"
         }
       },
+      "Newtonsoft.Json": {
+        "type": "Transitive",
+        "resolved": "13.0.3",
+        "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
+      },
       "OpenAI": {
         "type": "Transitive",
         "resolved": "2.13.0",
@@ -519,8 +556,8 @@
       },
       "OpenIddict.Abstractions": {
         "type": "Transitive",
-        "resolved": "7.7.1",
-        "contentHash": "dgb+2dGHzwjVUs7Jc8Dt3PQurVCEllX8XW8+WPmdB1eV5IKRoAZyiJyp3mgFOR1sk/jvilPqnMzQYGkVNVf66Q==",
+        "resolved": "7.7.2",
+        "contentHash": "rt5feUxOneeZ15jz2koGFVbLWA9gbDu4yPgr9nArFx6YpwP+iaNZHENTi44pTxCXo6wMBaeaApjn1ZMvCu3EEw==",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.11",
           "Microsoft.Extensions.Primitives": "10.0.11",
@@ -529,32 +566,46 @@
       },
       "OpenIddict.Client": {
         "type": "Transitive",
-        "resolved": "7.7.1",
-        "contentHash": "4qw0HLqa4Wmv73XJ/Pq53DEhw5omb4+mbhttOmbCKCO9t8jHC4ywPylH21UAd70q48bPTzoWjDAojXExZb/3Pg==",
+        "resolved": "7.7.2",
+        "contentHash": "KontwqVvIJeuHilCTwVoCGu2C82To0qWGf+CSG3/iTdX6P8TLVP1pFrOsGzsdtIv/iQNU32mY+ODHcpfb5w6yg==",
         "dependencies": {
           "Microsoft.Extensions.Logging": "10.0.11",
           "Microsoft.IdentityModel.JsonWebTokens": "8.19.2",
           "Microsoft.IdentityModel.Protocols": "8.19.2",
-          "OpenIddict.Abstractions": "7.7.1"
+          "OpenIddict.Abstractions": "7.7.2"
         }
       },
       "OpenIddict.Client.SystemIntegration": {
         "type": "Transitive",
-        "resolved": "7.7.1",
-        "contentHash": "uYYdH59BGf5LY7UQ1RKeJJTEjRp1+pgHvv2AD4WwplFnW964CICO7SSQzyYwvBGX/flP9iLf2IDViVgfPKrYvQ==",
+        "resolved": "7.7.2",
+        "contentHash": "4Do/ynyqKdVPyY4yu/mnIxz4YAe9gc9sIMiSrra+yl1Sj0RZytOTvCcV/3r8/wJWOqsnYsg/W/lkiG8AKfq5Xg==",
         "dependencies": {
           "Microsoft.Extensions.Hosting.Abstractions": "10.0.11",
-          "OpenIddict.Client": "7.7.1"
+          "OpenIddict.Client": "7.7.2"
         }
       },
       "OpenIddict.Client.SystemNetHttp": {
         "type": "Transitive",
-        "resolved": "7.7.1",
-        "contentHash": "qZoBT1K5DWgeXA1triYYBhqvomiFB9lHomtfXyvhYjkS0Ohf5ma731lR25hE0oNlTidegealuNVnLPhBrg6UvA==",
+        "resolved": "7.7.2",
+        "contentHash": "u7Kw197UetHPvnGosaAWXmfjnP0F4OsvQG+vqyv58eJBmIs3zJKo+80AHYfs/CpOKjgZSIA56WnhStqZr5MflA==",
         "dependencies": {
           "Microsoft.Extensions.Http.Polly": "10.0.11",
           "Microsoft.Extensions.Http.Resilience": "10.8.0",
-          "OpenIddict.Client": "7.7.1"
+          "OpenIddict.Client": "7.7.2"
+        }
+      },
+      "OpenTelemetry.Api": {
+        "type": "Transitive",
+        "resolved": "1.15.3",
+        "contentHash": "fX+fkCysfPut+qCcT3bKqyX4QN9Saf4CgX8HLOHywEVD+Xr7sULtfuypITpoDysjx8R59dn/3mWhgimMH8cm/g=="
+      },
+      "OpenTelemetry.Api.ProviderBuilderExtensions": {
+        "type": "Transitive",
+        "resolved": "1.15.3",
+        "contentHash": "SYn0lqYDwLMWhv/zlNGsQcl2yX++yTumanX46bmOZE/ZDOd1WjPBO2kZaZgKLEZTZk48pavIFGJ6vOvxXgWVFQ==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.0",
+          "OpenTelemetry.Api": "1.15.3"
         }
       },
       "Polly": {

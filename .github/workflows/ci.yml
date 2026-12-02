@@ -69,7 +69,7 @@ jobs:
           consumer_root="$RUNNER_TEMP/corfedo-provider-consumers"
           mkdir -p "$consumer_root/feed"
           cp "$package_dir"/*.nupkg "$consumer_root/feed/"
-          for sample in Corfedo.MEAI.Sample Corfedo.SemanticKernel.Sample Corfedo.AgentFramework.Sample Corfedo.OllamaSharp.Sample; do
+          for sample in Corfedo.MEAI.Sample Corfedo.SemanticKernel.Sample Corfedo.AgentFramework.Sample Corfedo.OllamaSharp.Sample Corfedo.LlmTornado.Sample; do
             mkdir -p "$consumer_root/$sample"
             cp "samples/$sample/"*.cs "samples/$sample/"*.csproj "samples/$sample/packages.lock.json" "samples/$sample/README.md" "$consumer_root/$sample/"
             dotnet restore "$consumer_root/$sample/$sample.csproj" -p:CorfedoClientVersion="$version" --source "$consumer_root/feed" --source https://api.nuget.org/v3/index.json

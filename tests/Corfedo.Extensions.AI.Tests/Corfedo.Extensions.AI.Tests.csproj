@@ -10,6 +10,8 @@
     <PackageReference Include="Microsoft.SemanticKernel.Connectors.OpenAI" />
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
     <PackageReference Include="OllamaSharp" />
+    <PackageReference Include="LlmTornado.Microsoft.Extensions.AI" />
+    <PackageReference Include="OpenTelemetry" />
     <ProjectReference Include="../../src/Corfedo.Extensions.AI/Corfedo.Extensions.AI.csproj" />
     <Compile Include="../Corfedo.Client.Tests/Fixtures.cs" Link="Fixtures.cs" />
   </ItemGroup>
