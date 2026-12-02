@@ -39,8 +39,8 @@ The packages target .NET 10.
 
 ## Quick start
 
-Create an API key in your Corfedo workspace and download its key file. The key file holds the API address and the
-key's connection binding ([API keys](docs/api-keys.md)).
+In your Corfedo workspace, open **Connect** › **Manage connections**, select **Create API key** with the **Search and
+read code** permission and download its key file, which holds the address of your Corfedo API ([API keys](docs/api-keys.md)).
 
 ```csharp
 using Corfedo.Client;
@@ -55,7 +55,7 @@ foreach (var hit in page.Results.OfType<CodeFileSearchResult>())
 
 Bare words find the most relevant files, text in double quotes matches exactly, `/…/` is a regular expression, and
 filters such as `repo:`, `file:` and `lang:` narrow the search. The
-[sample application](samples/Corfedo.Sample/README.md) adds coverage and continuation handling.
+[sample application](samples/Corfedo.Sample/README.md) also shows partial results and how to read further pages.
 
 A person can sign in through the browser instead, for local tools:
 
@@ -67,7 +67,7 @@ var credentials = await CorfedoAuthentication.SignInAsync(new()
 {
     ApiBaseUri = new Uri("https://corfedo.example.com/")
 });
-using var proofKey = credentials.ProofKey;   // the session's proof key; the caller owns it
+using var proofKey = credentials.ProofKey;   // you own this key and dispose it
 using var corfedo = new CorfedoClient(credentials);
 ```
 
@@ -91,16 +91,14 @@ Samples with real providers: [Microsoft.Extensions.AI / OpenAI](samples/Corfedo.
 
 ## Ask Corfedo AI
 
-With the **Ask Corfedo AI** permission, `corfedo.Ai` sends a message to Corfedo AI and streams its run. Corfedo keeps
-the conversation and answers with links to the lines it used. Sending a message needs the scopes
-`corfedo:ai:invoke` and `corfedo:repositories:code:read`. Browser sign-in requests `corfedo:ai:invoke` only when
-`HumanAuthenticationOptions.Scopes` lists it, and a custom scope list keeps `offline_access`.
-
-The example continues either setup above and needs `using Corfedo.Client.Models;` at the top of the file, which the
-API-key quick start already has.
+`corfedo.Ai` sends a message to Corfedo AI and streams its run. Corfedo keeps the conversation and answers with links
+to the lines it used. An API key needs the **Ask Corfedo AI** permission. For browser sign-in, add `corfedo:ai:invoke`
+to `HumanAuthenticationOptions.Scopes`. A custom scope list must include `offline_access`.
 
 ```csharp
-var run = corfedo.Ai.Stream(new() { Text = "How does shard selection work?" });
+using Corfedo.Client.Models;
+
+var run = corfedo.Ai.Stream(new() { Text = "How are failed payments retried?" });
 await foreach (var item in run)
     if (item is AiTextDeltaEvent delta) Console.Write(delta.Text);   // provisional text
 Console.WriteLine(run.Answer?.GetString());                          // the final Markdown answer

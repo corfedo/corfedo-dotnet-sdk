@@ -9,9 +9,9 @@
 
 [Corfedo](https://corfedo.ai) is a self-hosted code search and AI service. It indexes the repositories you choose
 across your code hosts and answers searches and questions across them, for people and coding agents.
-`Corfedo.Client` is the typed, framework-neutral client for its public HTTP API: code search, file, tree and symbol
-reads, saved contexts, dependency and security reads, Corfedo AI runs, and API-key or browser sign-in.
-It is NativeAOT-compatible and has no framework dependencies.
+`Corfedo.Client` is the typed client for its public HTTP API: search code, read files, folders and symbols, see
+dependencies and security findings, and ask Corfedo AI. Sign in with an API key or through the browser. It works with
+NativeAOT and has no framework dependencies.
 
 To give your own model Corfedo's tools, or to use Corfedo AI as an `IChatClient`, add
 [Corfedo.Extensions.AI](https://www.nuget.org/packages/Corfedo.Extensions.AI).
@@ -26,8 +26,8 @@ The package targets .NET 10.
 
 ## Quick start
 
-Create an API key in your Corfedo workspace and download its key file. The key file holds the API address and the
-key's connection binding ([API keys](https://github.com/corfedo/corfedo-dotnet-sdk/blob/main/docs/api-keys.md)).
+In your Corfedo workspace, open **Connect** › **Manage connections**, select **Create API key** with the **Search and
+read code** permission and download its key file, which holds the address of your Corfedo API ([API keys](https://github.com/corfedo/corfedo-dotnet-sdk/blob/main/docs/api-keys.md)).
 
 ```csharp
 using Corfedo.Client;
@@ -42,8 +42,8 @@ foreach (var hit in page.Results.OfType<CodeFileSearchResult>())
 
 Bare words find the most relevant files, text in double quotes matches exactly, `/…/` is a regular expression, and
 filters such as `repo:`, `file:` and `lang:` narrow the search. The
-[sample application](https://github.com/corfedo/corfedo-dotnet-sdk/tree/main/samples/Corfedo.Sample) adds coverage
-and continuation handling.
+[sample application](https://github.com/corfedo/corfedo-dotnet-sdk/tree/main/samples/Corfedo.Sample) also shows partial
+results and how to read further pages.
 
 ## Sign in as a person
 
@@ -57,28 +57,26 @@ var credentials = await CorfedoAuthentication.SignInAsync(new()
 {
     ApiBaseUri = new Uri("https://corfedo.example.com/")
 });
-using var proofKey = credentials.ProofKey;   // the session's proof key; the caller owns it
+using var proofKey = credentials.ProofKey;   // you own this key and dispose it
 using var corfedo = new CorfedoClient(credentials);
 ```
 
 ## Ask Corfedo AI
 
-With the **Ask Corfedo AI** permission, `corfedo.Ai` sends a message to Corfedo AI and streams its run. Corfedo keeps
-the conversation and answers with links to the lines it used. Sending a message needs the scopes
-`corfedo:ai:invoke` and `corfedo:repositories:code:read`. Browser sign-in requests `corfedo:ai:invoke` only when
-`HumanAuthenticationOptions.Scopes` lists it, and a custom scope list keeps `offline_access`.
-
-The example continues either setup above and needs `using Corfedo.Client.Models;` at the top of the file, which the
-API-key quick start already has.
+`corfedo.Ai` sends a message to Corfedo AI and streams its run. Corfedo keeps the conversation and answers with links
+to the lines it used. An API key needs the **Ask Corfedo AI** permission. For browser sign-in, add `corfedo:ai:invoke`
+to `HumanAuthenticationOptions.Scopes`. A custom scope list must include `offline_access`.
 
 ```csharp
-var run = corfedo.Ai.Stream(new() { Text = "How does shard selection work?" });
+using Corfedo.Client.Models;
+
+var run = corfedo.Ai.Stream(new() { Text = "How are failed payments retried?" });
 await foreach (var item in run)
     if (item is AiTextDeltaEvent delta) Console.Write(delta.Text);   // provisional text
 Console.WriteLine(run.Answer?.GetString());                          // the final Markdown answer
 ```
 
-Your own functions can join a run as
+Corfedo AI can also call functions your application runs, see
 [client-owned tools](https://github.com/corfedo/corfedo-dotnet-sdk/blob/main/docs/integrations/client-owned-tools.md).
 
 ## Documentation
