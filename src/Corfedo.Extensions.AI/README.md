@@ -59,23 +59,22 @@ a message that asks the model to narrow the request, and no part of it is return
 behavior description or identifiers are ranked by relevance, `"…"` is an exact phrase and `/…/` a regular expression,
 uppercase `AND`, `OR` and `NOT` combine them, and filters such as `repo:`, `file:`, `lang:` and `sym:` narrow the
 search, for example `"retry" OR /backoff\w*/ lang:csharp`. Optionally add `CorfedoAITools.Instructions` to the system
-prompt so the model knows that a run of `*` in returned code is a masked credential.
+prompt so the model knows that masked credentials appear as a run of `*`.
 
-The tools read with the access of the `CorfedoClient` you pass. They take the same arguments and return the same
-results as Corfedo's [MCP tools](https://docs.corfedo.ai/connect/mcp/tools/), and `read_chunks` exists only here. A
-failed call throws `CorfedoAIToolException` with `Code`, `CorrelationId` and `RetryAfter`.
+The tools read with the access of the `CorfedoClient` you pass. Most of them match Corfedo's
+[MCP tools](https://docs.corfedo.ai/connect/mcp/tools/). `read_chunks` is available only in the SDKs. A failed call throws `CorfedoAIToolException` with `Code`, `CorrelationId` and `RetryAfter`.
 
-Search and symbol results carry `repo`, `path` and `revision`, which `read_file`, `list_tree` and
-`list_file_symbols` take directly. The tools read the version of each repository that Corfedo currently serves, and
-each result names that commit as `revision`. Each call returns one page. For the next page, call again with the same
-arguments and `next`. If the version is no longer kept while you page through a listing, the next page answers
+Search and symbol results carry `repo` and `path`, which `read_file` and `list_file_symbols` take directly.
+`list_tree` takes `repo` and `dir`. The tools take no revision: they read the version of each repository that Corfedo
+currently serves, and each result names that commit as `revision`. When a result returns `next`, call again with the
+same arguments and `next` for the following page. If the version is no longer kept while you page through a listing, the next page answers
 `stale` with `currentRevision`. Start the listing again.
 
 ## Use Corfedo AI as an `IChatClient`
 
 `CorfedoChatClient` lets you use Corfedo AI as an `IChatClient`. Corfedo keeps the conversation, runs its own read
 tools, and answers with the model and settings of the profile your administrator chose. The client needs the
-`corfedo:ai:invoke` scope.
+`corfedo:ai:invoke` and `corfedo:repositories:code:read` scopes.
 
 ```csharp
 using var chat = new CorfedoChatClient(corfedo).AsBuilder().UseFunctionInvocation().Build();
@@ -121,8 +120,8 @@ What it accepts and returns:
 - Use the response as the answer. Streamed text is for display and
   includes text of steps that end with tool calls, one `MessageId` per step. If text
   a streaming call already yielded is discarded by the run, the call fails with
-  `CorfedoOutputDiscardedException`. The run continues, and `corfedo.Ai.GetRunAsync` reads
-  its answer.
+  `CorfedoOutputDiscardedException`. The run continues. Use the run ID with `corfedo.Ai.GetRunAsync`
+  to check it and read the answer once it finishes.
 - A run that ends without an answer (a failure, a limit, an invalid structured
   answer or cancellation) fails the call with `CorfedoRunException` and its outcome.
 - `ResponseId` is the run ID; `RawRepresentation` of the response and of the last

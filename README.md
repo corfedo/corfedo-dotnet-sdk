@@ -92,12 +92,13 @@ Samples with real providers: [Microsoft.Extensions.AI / OpenAI](samples/Corfedo.
 ## Ask Corfedo AI
 
 `corfedo.Ai` sends a message to Corfedo AI and streams its run. Corfedo keeps the conversation and answers with links
-to the lines it used. An API key needs the **Ask Corfedo AI** permission. For browser sign-in, add `corfedo:ai:invoke`
-to `HumanAuthenticationOptions.Scopes`. A custom scope list must include `offline_access`.
+to the lines it used. Sending a message needs an API key with the **Search and read code** and **Ask Corfedo AI**
+permissions. For browser sign-in, add `corfedo:ai:invoke` to `HumanAuthenticationOptions.Scopes` and keep
+`corfedo:repositories:code:read` and `offline_access` in the list.
+
+The example continues the setup above. Put `using Corfedo.Client.Models;` with your other imports.
 
 ```csharp
-using Corfedo.Client.Models;
-
 var run = corfedo.Ai.Stream(new() { Text = "How are failed payments retried?" });
 await foreach (var item in run)
     if (item is AiTextDeltaEvent delta) Console.Write(delta.Text);   // provisional text
